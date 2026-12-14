@@ -1,0 +1,379 @@
+{% extends "avaliacoes/base.html" %}
+{% block title %}Painel do Professor — {{ professor.nome_studio }}{% endblock %}
+
+{% block content %}
+<div x-data="{ formAluno: false, formDica: false, alunoAberto: null, mostrarPix: false }" class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">{{ professor.nome_studio }}</span>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">
+        {% if assinatura_bloqueada %}Financeiro da Assinatura{% else %}Monitoramento de Alunos{% endif %}
+      </h1>
+    </div>
+    {% if not assinatura_bloqueada %}
+    <div class="flex flex-wrap gap-2.5">
+      <button type="button" @click="formDica = !formDica; formAluno = false"
+        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-sm transition cursor-pointer">
+        💡 Nova Dica de Treino
+      </button>
+      <button type="button" @click="formAluno = !formAluno; formDica = false"
+        class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+        + Novo Aluno
+      </button>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if assinatura_bloqueada %}
+  <div class="rounded-2xl bg-rose-950/60 border border-rose-500/50 p-5 text-rose-100 space-y-1">
+    <div class="text-xs font-bold uppercase tracking-wider text-rose-300">
+      🚫 Assinatura Bloqueada
+    </div>
+    <p class="text-sm font-semibold text-white">
+      Seu acesso ao painel de alunos está bloqueado por pendência financeira.
+    </p>
+    <p class="text-xs text-rose-200/90">
+      Somente a área <strong class="text-white">Financeiro da Assinatura</strong> está aberta para você gerar o QR Code Pix, realizar o pagamento e clicar em <strong class="text-white">Informar Pagamento via Pix</strong>.
+    </p>
+  </div>
+  {% endif %}
+
+  {% if not assinatura_bloqueada %}
+  <!-- KPIs -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Alunos Ativos</span>
+      <p class="text-2xl font-bold text-white mt-2">{{ total_alunos }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Avaliações no Mês</span>
+      <p class="text-2xl font-bold text-emerald-400 mt-2">{{ avaliacoes_mes }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Pendentes de Reavaliação</span>
+      <p class="text-2xl font-bold text-amber-400 mt-2">{{ pendentes_reavaliacao }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Financeiro / Mensalidade do Professor -->
+  <div class="rounded-2xl bg-slate-900/90 border {% if assinatura_bloqueada %}border-rose-500/40{% else %}border-slate-800{% endif %} p-5 space-y-4">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Financeiro da Assinatura</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
+            {% if professor.status_assinatura == 'ATIVO' %}bg-emerald-500/15 text-emerald-300
+            {% elif professor.status_assinatura == 'ATRASADO' %}bg-amber-500/15 text-amber-300
+            {% else %}bg-rose-500/15 text-rose-300{% endif %}">
+            {{ professor.get_status_assinatura_display }}
+          </span>
+          {% if professor.pix_pendente_confirmacao %}
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300">
+            Pix informado — aguardando confirmação
+          </span>
+          {% endif %}
+        </div>
+        <p class="text-sm text-white">
+          Mensalidade: <strong class="text-emerald-400">R$ {{ professor.valor_mensalidade|floatformat:2 }}</strong>
+          • Vencimento: <strong class="text-white">{{ vencimento_exibido|date:"d/m/Y" }}</strong>
+          {% if professor.data_pagamento %}
+          • Último pagamento: <strong class="text-cyan-300">{{ professor.data_pagamento|date:"d/m/Y" }}</strong>
+          {% endif %}
+        </p>
+        {% if professor.chave_pix %}
+        <p class="text-xs text-slate-400">Chave Pix: <strong class="text-slate-200">{{ professor.chave_pix }}</strong></p>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" @click="mostrarPix = !mostrarPix"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold text-xs transition cursor-pointer">
+          📱 <span x-text="mostrarPix ? 'Ocultar QR Pix' : 'Gerar QR Code Pix'"></span>
+        </button>
+
+        <form method="post" class="flex flex-wrap items-center gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="informar_pix" />
+          <input type="text" name="pix_observacao" value="{{ professor.pix_observacao }}"
+            placeholder="Ex.: Pix enviado às 14h (opcional)"
+            class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white w-56" />
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            💸 Informar Pagamento via Pix
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div x-show="mostrarPix" x-cloak class="p-4 rounded-xl bg-slate-950/90 border border-slate-800">
+      {% if pix_copia_e_cola %}
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div id="qrcode-pix" class="p-2 bg-white rounded-lg shrink-0"></div>
+        <div class="space-y-2 min-w-0 flex-1 w-full">
+          <div class="text-xs font-semibold text-emerald-400">
+            QR Code Pix — R$ {{ pix_valor_exibido|default:professor.valor_mensalidade|floatformat:2 }}
+          </div>
+          <p class="text-xs text-slate-400">
+            Escaneie o QR Code pelo app do seu banco ou copie o código Pix abaixo e depois clique em <strong class="text-slate-200">Informar Pagamento via Pix</strong>.
+          </p>
+          <div class="flex items-center gap-2">
+            <input type="text" id="pix-payload-input" readonly value="{{ pix_copia_e_cola }}"
+              class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-300 font-mono" />
+            <button type="button"
+              onclick="navigator.clipboard.writeText(document.getElementById('pix-payload-input').value); this.textContent = 'Copiado!'; setTimeout(() => this.textContent = 'Copiar Pix', 2000);"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700 shrink-0 cursor-pointer">
+              Copiar Pix
+            </button>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-xs text-amber-300">
+        Nenhuma chave Pix cadastrada para este studio ainda. Cadastre ou envie o QR Code Pix no painel do Super Admin para exibir aqui.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not assinatura_bloqueada %}
+  <!-- Cadastro de Novo Aluno -->
+  <div x-show="formAluno" x-cloak class="rounded-2xl bg-slate-900 border border-slate-700 p-6">
+    <h2 class="text-lg font-bold text-white mb-4">Cadastrar Novo Aluno</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="criar_aluno" />
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome Completo *</label>
+        <input type="text" name="nome" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Data de Nascimento *</label>
+        <input type="date" name="data_nascimento" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Sexo</label>
+        <select name="sexo" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="M">Masculino</option>
+          <option value="F">Feminino</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Objetivo</label>
+        <select name="objetivo" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="HIPERTROFIA">Hipertrofia</option>
+          <option value="EMAGRECIMENTO">Emagrecimento</option>
+          <option value="CONDICIONAMENTO">Condicionamento Físico</option>
+          <option value="SAUDE">Saúde e Qualidade de Vida</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Meta de Peso (kg)</label>
+        <input type="number" step="0.1" name="peso_meta" placeholder="75.0" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">WhatsApp</label>
+        <input type="text" name="whatsapp" placeholder="5511999999999" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Usuário de Login do Aluno</label>
+        <input type="text" name="username" placeholder="gerado automaticamente se vazio" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Senha Inicial do Aluno</label>
+        <input type="text" name="password" value="Aluno@123" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div class="md:col-span-3 flex justify-end gap-2 pt-2">
+        <button type="button" @click="formAluno = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm cursor-pointer">Criar Aluno</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Cadastro de Dica / Ideia de Treino -->
+  <div x-show="formDica" x-cloak class="rounded-2xl bg-slate-900 border border-slate-700 p-6">
+    <h2 class="text-lg font-bold text-white mb-4">Publicar Dica ou Ideia de Treino</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="criar_dica" />
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Título *</label>
+        <input type="text" name="titulo" required placeholder="Ex.: Ajuste de volume nos treinos de perna" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Categoria</label>
+        <select name="categoria" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="TREINO">Sugestão de Treino</option>
+          <option value="NUTRICAO">Dica Nutricional</option>
+          <option value="MOBILIDADE">Mobilidade & Recuperação</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Destinatário</label>
+        <select name="aluno_id" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="">Todos os meus alunos</option>
+          {% for a in alunos %}
+          <option value="{{ a.id }}">{{ a.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3">
+        <label class="block text-xs text-slate-300 mb-1">Conteúdo da Orientação *</label>
+        <textarea name="conteudo" rows="3" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white"></textarea>
+      </div>
+      <div class="md:col-span-3 flex justify-end gap-2">
+        <button type="button" @click="formDica = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm cursor-pointer">Publicar Dica</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabela de Alunos -->
+  <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
+          <tr>
+            <th class="px-5 py-3.5">Aluno</th>
+            <th class="px-5 py-3.5">Última Avaliação</th>
+            <th class="px-5 py-3.5">% Gordura</th>
+            <th class="px-5 py-3.5">Reavaliação</th>
+            <th class="px-5 py-3.5 text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          {% for aluno in alunos %}
+          {% with avals=aluno.lista_avaliacoes %}
+          <tr class="hover:bg-slate-800/30">
+            <td class="px-5 py-4">
+              <div class="font-semibold text-white">{{ aluno.nome }}</div>
+              <div class="text-xs text-slate-400">{{ aluno.get_objetivo_display }} • login: <span class="text-slate-300">{{ aluno.usuario.username }}</span></div>
+            </td>
+            <td class="px-5 py-4 text-slate-300">
+              {% if avals %}{{ avals.0.data_avaliacao|date:"d/m/Y" }}{% else %}<span class="text-slate-500">Nunca avaliado</span>{% endif %}
+            </td>
+            <td class="px-5 py-4 font-medium text-emerald-400">
+              {% if avals %}{{ avals.0.percentual_gordura }}%{% else %}-{% endif %}
+            </td>
+            <td class="px-5 py-4">
+              {% if aluno.precisa_reavaliar %}
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300">Reavaliar</span>
+              {% else %}
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300">Em dia</span>
+              {% endif %}
+            </td>
+            <td class="px-5 py-4 text-right">
+              <div class="inline-flex flex-wrap items-center justify-end gap-2">
+                <button type="button"
+                  data-aluno-id="{{ aluno.id }}"
+                  @click="alunoAberto = (alunoAberto === $el.dataset.alunoId ? null : $el.dataset.alunoId)"
+                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer">
+                  Avaliações ({{ avals|length }}) ▾
+                </button>
+                <a href="{% url 'ver_aluno_dashboard' aluno.id %}"
+                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-cyan-300 border border-slate-700">
+                  Ver Dashboard
+                </a>
+                <a href="{% url 'nova_avaliacao' aluno.id %}"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-semibold text-slate-950">
+                  + Avaliar
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Lista Expandida de Avaliações do Aluno -->
+          <tr x-show="alunoAberto === '{{ aluno.id }}'" x-cloak class="bg-slate-950/80">
+            <td colspan="5" class="px-5 py-4">
+              <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Histórico de Avaliações — {{ aluno.nome }}
+                  </span>
+                </div>
+
+                {% if avals %}
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th class="py-2 pr-4">Data</th>
+                        <th class="py-2 pr-4">Peso</th>
+                        <th class="py-2 pr-4">% Gordura</th>
+                        <th class="py-2 pr-4">Massa Magra</th>
+                        <th class="py-2 pr-4">IMC</th>
+                        <th class="py-2 text-right">Gerenciar</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/70">
+                      {% for av in avals %}
+                      <tr>
+                        <td class="py-2.5 pr-4 font-medium text-white">{{ av.data_avaliacao|date:"d/m/Y" }}</td>
+                        <td class="py-2.5 pr-4 text-slate-300">{{ av.peso }} kg</td>
+                        <td class="py-2.5 pr-4 text-emerald-400 font-semibold">{{ av.percentual_gordura }}%</td>
+                        <td class="py-2.5 pr-4 text-cyan-400">{{ av.massa_magra }} kg</td>
+                        <td class="py-2.5 pr-4 text-slate-300">{{ av.imc }}</td>
+                        <td class="py-2.5 text-right">
+                          <div class="inline-flex items-center gap-2">
+                            <a href="{% url 'editar_avaliacao' av.id %}"
+                              class="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium">
+                              Editar
+                            </a>
+                            <form method="post" action="{% url 'excluir_avaliacao' av.id %}"
+                              data-msg="Excluir a avaliação de {{ av.data_avaliacao|date:'d/m/Y' }} de {{ aluno.nome }}?"
+                              onsubmit="return confirm(this.dataset.msg);">
+                              {% csrf_token %}
+                              <button type="submit"
+                                class="px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-medium cursor-pointer">
+                                Excluir
+                              </button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                {% else %}
+                <p class="text-xs text-slate-400">Nenhuma avaliação registrada para {{ aluno.nome }}.</p>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr>
+            <td colspan="5" class="px-5 py-8 text-center text-slate-400">Nenhum aluno cadastrado ainda. Clique em "+ Novo Aluno".</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% if pix_copia_e_cola %}
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('qrcode-pix');
+    const payload = document.getElementById('pix-payload-input')?.value;
+    if (container && payload && typeof QRCode !== 'undefined') {
+      new QRCode(container, {
+        text: payload,
+        width: 120,
+        height: 120,
+        colorDark: '#020617',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

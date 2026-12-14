@@ -1,0 +1,408 @@
+{% extends "avaliacoes/base.html" %}
+{% block title %}Super Admin — Gestão de Professores{% endblock %}
+
+{% block content %}
+<div x-data="{ abrirModal: false, pixAberto: null }" class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Administração Geral</span>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white mt-1">Professores & Cobrança</h1>
+    </div>
+    <button type="button" @click="abrirModal = !abrirModal"
+      class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+      + Novo Professor
+    </button>
+  </div>
+
+  <!-- Aviso de Pagamentos Pix Informados pelos Professores -->
+  {% if pix_pendentes %}
+  <div class="rounded-2xl bg-cyan-950/40 border border-cyan-500/40 p-5 space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500 text-slate-950">
+          {{ pix_pendentes|length }} Aviso(s) de Pix
+        </span>
+        <h2 class="text-sm font-bold text-cyan-200 uppercase tracking-wider">
+          Pagamentos Pix Aguardando Confirmação
+        </h2>
+      </div>
+    </div>
+
+    <div class="divide-y divide-cyan-900/60">
+      {% for p in pix_pendentes %}
+      <div class="py-3 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-sm">
+          <p class="font-semibold text-white">
+            {{ p.nome_studio }}
+            <span class="text-xs font-normal text-slate-300">({{ p.usuario.get_full_name|default:p.usuario.username }})</span>
+            — <span class="text-emerald-400 font-bold">R$ {{ p.valor_mensalidade|floatformat:2 }}</span>
+          </p>
+          <p class="text-xs text-slate-300 mt-0.5">
+            {% if p.pix_informado_em %}Informado em {{ p.pix_informado_em|date:"d/m/Y H:i" }}{% endif %}
+            {% if p.pix_observacao %} • Obs.: <strong class="text-cyan-200">{{ p.pix_observacao }}</strong>{% endif %}
+          </p>
+        </div>
+
+        <form method="post" class="inline-flex items-center gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="acao" value="confirmar_pix" />
+          <input type="hidden" name="professor_id" value="{{ p.id }}" />
+          <button type="submit"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            ✅ Confirmar Recebimento Pix
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- KPIs Financeiros -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Professores Ativos</span>
+      <p class="text-2xl font-bold text-emerald-400 mt-2">{{ ativos_count }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Receita Prevista</span>
+      <p class="text-2xl font-bold text-white mt-2">R$ {{ receita_prevista|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Cobrança Recebida (Mês)</span>
+      <p class="text-2xl font-bold text-cyan-400 mt-2">R$ {{ receita_recebida|floatformat:2 }}</p>
+    </div>
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
+      <span class="text-xs uppercase tracking-wider text-slate-400">Atrasados / Bloqueados</span>
+      <p class="text-2xl font-bold text-amber-400 mt-2">{{ atrasados_count }}</p>
+    </div>
+  </div>
+
+  <!-- Formulário de Cadastro de Professor -->
+  <div x-show="abrirModal" x-cloak class="rounded-2xl bg-slate-900 border border-slate-700 p-6">
+    <h2 class="text-lg font-bold text-white mb-4">Cadastrar Novo Professor / Studio</h2>
+    <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="criar_professor" />
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome Completo *</label>
+        <input type="text" name="nome" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Usuário de Acesso *</label>
+        <input type="text" name="username" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Senha Inicial</label>
+        <input type="text" name="password" value="Avalia@123" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome do Studio / Marca</label>
+        <input type="text" name="nome_studio" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">CREF</label>
+        <input type="text" name="cref" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">WhatsApp (com DDD)</label>
+        <input type="text" name="whatsapp" placeholder="5511999999999" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Mensalidade (R$)</label>
+        <input type="number" step="0.01" name="valor_mensalidade" value="79.90" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Data de Vencimento (Opcional)</label>
+        <input type="date" name="data_vencimento" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Chave Pix</label>
+        <input type="text" name="chave_pix" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div class="md:col-span-3 flex justify-end gap-2 pt-2">
+        <button type="button" @click="abrirModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm cursor-pointer">Salvar Professor</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabela de Assinaturas e Controle Financeiro Manual -->
+  <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
+          <tr>
+            <th class="px-5 py-3.5">Professor / Studio</th>
+            <th class="px-5 py-3.5">Mensalidade</th>
+            <th class="px-5 py-3.5">Vencimento / Recebido</th>
+            <th class="px-5 py-3.5">Estado</th>
+            <th class="px-5 py-3.5 text-right">Gestão Financeira</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800">
+          {% for prof in professores %}
+          <tr class="hover:bg-slate-800/30">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-white">{{ prof.nome_studio }}</span>
+                {% if prof.pix_pendente_confirmacao %}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  Pix informado
+                </span>
+                {% endif %}
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">
+                {{ prof.usuario.get_full_name|default:prof.usuario.username }} • {{ prof.cref|default:"Sem CREF" }}
+              </div>
+            </td>
+
+            <td class="px-5 py-4 font-medium text-slate-200">
+              R$ {{ prof.valor_mensalidade|floatformat:2 }}
+            </td>
+
+            <td class="px-5 py-4 text-xs text-slate-300 space-y-1">
+              <div>
+                Venc.: <strong class="text-white">{{ prof.vencimento_exibido|date:"d/m/Y" }}</strong>
+              </div>
+              {% if prof.data_pagamento %}
+              <div class="text-emerald-400">
+                Pago em: <strong>{{ prof.data_pagamento|date:"d/m/Y" }}</strong>
+              </div>
+              {% else %}
+              <div class="text-slate-500">Sem pagamento registrado</div>
+              {% endif %}
+            </td>
+
+            <td class="px-5 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                {% if prof.status_assinatura == 'ATIVO' %}bg-emerald-500/15 text-emerald-300
+                {% elif prof.status_assinatura == 'ATRASADO' %}bg-amber-500/15 text-amber-300
+                {% else %}bg-rose-500/15 text-rose-300{% endif %}">
+                {{ prof.get_status_assinatura_display }}
+              </span>
+            </td>
+
+            <td class="px-5 py-4">
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <button type="button"
+                  data-prof-id="{{ prof.id }}"
+                  @click="pixAberto = (pixAberto === $el.dataset.profId ? null : $el.dataset.profId); $nextTick(() => window.renderPixAdmin && window.renderPixAdmin($el.dataset.profId))"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-medium cursor-pointer">
+                  📱 QR Pix
+                </button>
+
+                {% if prof.wa_link %}
+                <a href="{{ prof.wa_link }}" target="_blank" rel="noopener"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-medium">
+                  WhatsApp
+                </a>
+                {% endif %}
+
+                <form method="post" class="inline-flex flex-wrap items-center gap-1.5">
+                  {% csrf_token %}
+                  <input type="hidden" name="acao" value="atualizar_financeiro_professor" />
+                  <input type="hidden" name="professor_id" value="{{ prof.id }}" />
+
+                  <input type="date" name="data_vencimento"
+                    value="{{ prof.vencimento_exibido|date:'Y-m-d' }}"
+                    title="Data de Vencimento"
+                    class="rounded-lg bg-slate-950 border border-slate-700 text-xs px-2 py-1.5 text-slate-200" />
+
+                  <select name="status_assinatura"
+                    class="rounded-lg bg-slate-950 border border-slate-700 text-xs px-2 py-1.5 text-slate-200">
+                    <option value="ATIVO" {% if prof.status_assinatura == 'ATIVO' %}selected{% endif %}>Ativo</option>
+                    <option value="ATRASADO" {% if prof.status_assinatura == 'ATRASADO' %}selected{% endif %}>Atrasado</option>
+                    <option value="BLOQUEADO" {% if prof.status_assinatura == 'BLOQUEADO' %}selected{% endif %}>Bloqueado</option>
+                  </select>
+
+                  <button type="submit"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700 cursor-pointer">
+                    Salvar
+                  </button>
+
+                  <button type="submit" name="marcar_recebido" value="1"
+                    class="px-2.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-semibold text-slate-950 cursor-pointer">
+                    ✅ Recebido
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Painel Expansível do QR Code Pix Customizável e Persistente -->
+          <tr x-show="pixAberto === '{{ prof.id }}'" x-cloak class="bg-slate-950/80">
+            <td colspan="5" class="px-5 py-4">
+              <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-4">
+                <form method="post" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {% csrf_token %}
+                  <input type="hidden" name="acao" value="salvar_qr_pix" />
+                  <input type="hidden" name="professor_id" value="{{ prof.id }}" />
+
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Chave Pix</label>
+                    <input type="text" id="pix-chave-{{ prof.id }}" name="pix_chave"
+                      value="{{ prof.pix_cobranca_chave|default:prof.chave_pix }}"
+                      placeholder="CPF, e-mail, telefone ou chave"
+                      oninput="window.renderPixAdmin && window.renderPixAdmin('{{ prof.id }}')"
+                      class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Valor Personalizado (R$)</label>
+                    <input type="text" id="pix-valor-{{ prof.id }}" name="pix_valor"
+                      value="{% if prof.pix_valor_exibido %}{{ prof.pix_valor_exibido|floatformat:2 }}{% else %}{{ prof.valor_mensalidade|floatformat:2 }}{% endif %}"
+                      placeholder="Ex.: 50.00 ou 120,00"
+                      oninput="window.renderPixAdmin && window.renderPixAdmin('{{ prof.id }}')"
+                      class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white font-semibold" />
+                  </div>
+
+                  <div class="flex items-end">
+                    <button type="submit"
+                      class="w-full px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs cursor-pointer">
+                      💾 Gerar e Enviar ao Painel
+                    </button>
+                  </div>
+                </form>
+
+                <div id="pix-resultado-{{ prof.id }}" class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div id="qrcode-admin-{{ prof.id }}" class="p-2 bg-white rounded-lg shrink-0"></div>
+                  <div class="space-y-2 min-w-0 flex-1 w-full">
+                    <div id="pix-resumo-{{ prof.id }}" class="text-xs font-semibold text-emerald-400"></div>
+                    <div class="flex items-center gap-2">
+                      <input type="text" id="pix-payload-admin-{{ prof.id }}" readonly
+                        value="{{ prof.pix_copia_e_cola }}"
+                        class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-300 font-mono" />
+                      <button type="button"
+                        data-target="pix-payload-admin-{{ prof.id }}"
+                        onclick="const el = document.getElementById(this.dataset.target); navigator.clipboard.writeText(el.value); this.textContent = 'Copiado!'; setTimeout(() => this.textContent = 'Copiar Pix', 2000);"
+                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700 shrink-0 cursor-pointer">
+                        Copiar Pix
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="pix-aviso-{{ prof.id }}" class="hidden text-xs text-amber-300">
+                  Informe uma chave Pix para gerar o QR Code e o código Copia e Cola.
+                </p>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="px-5 py-8 text-center text-slate-400">Nenhum professor cadastrado ainda.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+  (function () {
+    function limparTexto(str, maxLen) {
+      return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9 .\-]/g, '')
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen);
+    }
+
+    function tlv(tag, valor) {
+      const s = String(valor);
+      return tag + String(s.length).padStart(2, '0') + s;
+    }
+
+    function crc16(payload) {
+      let crc = 0xFFFF;
+      const bytes = new TextEncoder().encode(payload);
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i] << 8;
+        for (let b = 0; b < 8; b++) {
+          if (crc & 0x8000) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function montarPayloadPix(chave, valorNum, txid) {
+      const nome = limparTexto('AVALIAPRO', 25) || 'AVALIAPRO';
+      const cidade = limparTexto('POA', 15) || 'POA';
+      const txidLimpo = String(txid || 'AVALIAPRO').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || 'AVALIAPRO';
+      const gui = tlv('00', 'br.gov.bcb.pix');
+      const chaveTlv = tlv('01', chave.trim());
+      const mai = tlv('26', gui + chaveTlv);
+      const valorCampo = (!isNaN(valorNum) && valorNum > 0) ? tlv('54', valorNum.toFixed(2)) : '';
+      const addData = tlv('62', tlv('05', txidLimpo));
+      const semCrc =
+        tlv('00', '01') +
+        mai +
+        tlv('52', '0000') +
+        tlv('53', '986') +
+        valorCampo +
+        tlv('58', 'BR') +
+        tlv('59', nome) +
+        tlv('60', cidade) +
+        addData +
+        '6304';
+      return semCrc + crc16(semCrc);
+    }
+
+    window.renderPixAdmin = function (profId) {
+      const chaveInput = document.getElementById('pix-chave-' + profId);
+      const valorInput = document.getElementById('pix-valor-' + profId);
+      const resultadoEl = document.getElementById('pix-resultado-' + profId);
+      const avisoEl = document.getElementById('pix-aviso-' + profId);
+      const qrBox = document.getElementById('qrcode-admin-' + profId);
+      const payloadInput = document.getElementById('pix-payload-admin-' + profId);
+      const resumoEl = document.getElementById('pix-resumo-' + profId);
+      if (!chaveInput || !valorInput || !qrBox || !payloadInput) return;
+
+      const chave = (chaveInput.value || '').trim();
+      if (!chave) {
+        resultadoEl.classList.add('hidden');
+        avisoEl.classList.remove('hidden');
+        return;
+      }
+
+      avisoEl.classList.add('hidden');
+      resultadoEl.classList.remove('hidden');
+
+      const valorBruto = (valorInput.value || '').replace(',', '.').trim();
+      const valorNum = parseFloat(valorBruto);
+      const payload = montarPayloadPix(chave, valorNum, 'PROF' + profId);
+      payloadInput.value = payload;
+
+      const valorFmt = (!isNaN(valorNum) && valorNum > 0)
+        ? 'R$ ' + valorNum.toFixed(2).replace('.', ',')
+        : 'Valor livre no app';
+      if (resumoEl) {
+        resumoEl.textContent = 'QR Code Pix — ' + valorFmt + ' • Chave: ' + chave;
+      }
+
+      qrBox.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: payload,
+          width: 112,
+          height: 112,
+          colorDark: '#020617',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    };
+  })();
+</script>
+{% endblock %}

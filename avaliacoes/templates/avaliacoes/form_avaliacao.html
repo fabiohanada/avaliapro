@@ -1,0 +1,145 @@
+{% extends "avaliacoes/base.html" %}
+{% block title %}{% if editando %}Editar Avaliação{% else %}Nova Avaliação{% endif %} — {{ aluno.nome }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+        {% if editando %}Editando Avaliação ({{ avaliacao.data_avaliacao|date:"d/m/Y" }}){% else %}Registro Antropométrico{% endif %}
+      </span>
+      <h1 class="text-2xl font-bold text-white mt-1">{{ aluno.nome }} ({{ idade }} anos • {{ aluno.get_sexo_display }})</h1>
+    </div>
+    <a href="{% url 'ver_aluno_dashboard' aluno.id %}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 border border-slate-700">
+      ← Ver Dashboard
+    </a>
+  </div>
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Bloco 1: Básicas e Perímetros -->
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+      <h2 class="text-base font-bold text-white">1. Dados Básicos e Perímetros</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Data *</label>
+          <input type="date" name="data_avaliacao" value="{{ hoje_iso }}" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Peso (kg) *</label>
+          <input type="number" step="0.01" name="peso" value="{{ avaliacao.peso|default:ultima.peso|stringformat:'s'|default:'' }}" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Altura (m) *</label>
+          <input type="number" step="0.01" name="altura" value="{{ avaliacao.altura|default:ultima.altura|stringformat:'s'|default:'1.70' }}" required class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tórax (cm)</label>
+          <input type="number" step="0.1" name="torax" value="{{ avaliacao.torax|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Braço direito (cm)</label>
+          <input type="number" step="0.1" name="braco_direito" value="{{ avaliacao.braco_direito|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Braço esquerdo (cm)</label>
+          <input type="number" step="0.1" name="braco_esquerdo" value="{{ avaliacao.braco_esquerdo|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Antebraço direito (cm)</label>
+          <input type="number" step="0.1" name="antebraco_direito" value="{{ avaliacao.antebraco_direito|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Antebraço esquerdo (cm)</label>
+          <input type="number" step="0.1" name="antebraco_esquerdo" value="{{ avaliacao.antebraco_esquerdo|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Abdominal (cm)</label>
+          <input type="number" step="0.1" name="perimetro_abdominal" value="{{ avaliacao.perimetro_abdominal|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Cintura (cm)</label>
+          <input type="number" step="0.1" name="cintura" value="{{ avaliacao.cintura|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Quadril (cm)</label>
+          <input type="number" step="0.1" name="quadril" value="{{ avaliacao.quadril|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Coxa direita (cm)</label>
+          <input type="number" step="0.1" name="coxa_direita" value="{{ avaliacao.coxa_direita|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Coxa esquerda (cm)</label>
+          <input type="number" step="0.1" name="coxa_esquerda" value="{{ avaliacao.coxa_esquerda|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Panturrilha direita (cm)</label>
+          <input type="number" step="0.1" name="panturrilha_direita" value="{{ avaliacao.panturrilha_direita|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Panturrilha esquerda (cm)</label>
+          <input type="number" step="0.1" name="panturrilha_esquerda" value="{{ avaliacao.panturrilha_esquerda|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloco 2: Dobras Cutâneas -->
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+      <h2 class="text-base font-bold text-white">2. Dobras Cutâneas (mm)</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Peitoral</label>
+          <input type="number" step="0.1" name="peitoral" value="{{ avaliacao.peitoral|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Axilar média</label>
+          <input type="number" step="0.1" name="axilar_media" value="{{ avaliacao.axilar_media|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Sub escapular</label>
+          <input type="number" step="0.1" name="subescapular" value="{{ avaliacao.subescapular|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Tricipital</label>
+          <input type="number" step="0.1" name="tricipital" value="{{ avaliacao.tricipital|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Bicipital</label>
+          <input type="number" step="0.1" name="bicipital" value="{{ avaliacao.bicipital|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Supra ilíaca</label>
+          <input type="number" step="0.1" name="suprailiaca" value="{{ avaliacao.suprailiaca|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Abdominal</label>
+          <input type="number" step="0.1" name="abdominal" value="{{ avaliacao.abdominal|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Coxa</label>
+          <input type="number" step="0.1" name="coxa" value="{{ avaliacao.coxa|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Panturrilha</label>
+          <input type="number" step="0.1" name="panturrilha_dobra" value="{{ avaliacao.panturrilha_dobra|stringformat:'s'|default:'' }}" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloco 3: Observações -->
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-3">
+      <label class="block text-sm font-bold text-white">Observações do Avaliador</label>
+      <textarea name="observacoes" rows="3" placeholder="Ex.: Avaliação feita em jejum leve, foco em reduzir dobra abdominal..." class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white">{{ avaliacao.observacoes|default:'' }}</textarea>
+    </div>
+
+    <div class="flex justify-end gap-3">
+      <a href="{% url 'painel_professor' %}" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancelar</a>
+      <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm cursor-pointer">
+        {% if editando %}Salvar Alterações{% else %}Salvar Avaliação{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
