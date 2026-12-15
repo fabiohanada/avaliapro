@@ -184,50 +184,68 @@
       <!-- Menu Lateral -->
       <aside class="lg:col-span-4 space-y-1.5">
         <button type="button" data-key="peso_atual" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'peso_atual' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'peso_atual' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           Peso atual
         </button>
         <button type="button" data-key="imc" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'imc' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'imc' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           IMC
         </button>
         <button type="button" data-key="gordura_atual" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'gordura_atual' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'gordura_atual' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           % Gordura atual
         </button>
         <button type="button" data-key="gordura_ideal" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'gordura_ideal' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'gordura_ideal' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           % Gordura ideal (Pollock)
         </button>
         <button type="button" data-key="massa_gorda" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'massa_gorda' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'massa_gorda' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           Massa de gordura
         </button>
         <button type="button" data-key="massa_magra" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'massa_magra' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'massa_magra' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           Massa magra
         </button>
         <button type="button" data-key="peso_ideal" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'peso_ideal' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'peso_ideal' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           Peso ideal
         </button>
         <button type="button" data-key="peso_excesso" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
-          :class="indicadorAtivo === 'peso_excesso' ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
+          :class="indicadorAtivo === 'peso_excesso' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
           Peso em excesso
         </button>
       </aside>
 
       <!-- Gráfico ao Lado do Menu -->
-      <div class="lg:col-span-8 rounded-2xl bg-slate-950/70 border border-slate-800 p-4">
-        <div class="h-80">
+      <div class="lg:col-span-8 rounded-2xl bg-slate-950/80 border border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-slate-400">Evolução por data</span>
+            <h3 id="tituloIndicadorGrafico" class="text-base font-bold text-white">Peso atual (kg)</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+              Inicial: <strong id="indicadorInicial" class="text-white">—</strong>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+              Atual: <strong id="indicadorAtual" class="text-emerald-400">—</strong>
+            </span>
+            <span id="indicadorVariacaoBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-semibold text-slate-200">
+              Delta: <span id="indicadorVariacao">—</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="relative h-80 w-full">
           <canvas id="graficoIndicadorMenu"></canvas>
         </div>
       </div>
@@ -505,15 +523,99 @@
   let graficoMenuInstancia = null;
 
   const metaIndicadores = {
-    peso_atual: { label: 'Peso atual (kg)', cor: '#34d399' },
-    imc: { label: 'IMC', cor: '#a78bfa' },
-    gordura_atual: { label: '% Gordura atual', cor: '#f59e0b' },
-    gordura_ideal: { label: '% Gordura ideal (Pollock)', cor: '#10b981' },
-    massa_gorda: { label: 'Massa de gordura (kg)', cor: '#fb7185' },
-    massa_magra: { label: 'Massa magra (kg)', cor: '#22d3ee' },
-    peso_ideal: { label: 'Peso ideal (kg)', cor: '#38bdf8' },
-    peso_excesso: { label: 'Peso em excesso (kg)', cor: '#f97316' },
+    peso_atual: { label: 'Peso atual (kg)', sufixo: ' kg', cor: '#34d399' },
+    imc: { label: 'IMC (kg/m²)', sufixo: '', cor: '#a78bfa' },
+    gordura_atual: { label: '% Gordura atual', sufixo: '%', cor: '#f59e0b' },
+    gordura_ideal: { label: '% Gordura ideal (Pollock)', sufixo: '%', cor: '#10b981' },
+    massa_gorda: { label: 'Massa de gordura (kg)', sufixo: ' kg', cor: '#fb7185' },
+    massa_magra: { label: 'Massa magra (kg)', sufixo: ' kg', cor: '#22d3ee' },
+    peso_ideal: { label: 'Peso ideal (kg)', sufixo: ' kg', cor: '#38bdf8' },
+    peso_excesso: { label: 'Peso em excesso (kg)', sufixo: ' kg', cor: '#f97316' },
   };
+
+  function formatarNumeroPt(val, sufixo = '') {
+    const num = Number(val);
+    if (Number.isNaN(num)) return '—';
+    return `${num.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}${sufixo}`;
+  }
+
+  const pluginValoresNosPontos = {
+    id: 'pluginValoresNosPontos',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      const cfg = chart._cfgIndicador || metaIndicadores.peso_atual;
+
+      ctx.save();
+      ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+
+      meta.data.forEach((point, idx) => {
+        const val = chart.data.datasets[0].data[idx];
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return;
+
+        const texto = formatarNumeroPt(val, cfg.sufixo);
+        const x = point.x;
+        const y = point.y - 10;
+        const largura = ctx.measureText(texto).width + 12;
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(x - largura / 2, y - 16, largura, 20, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = cfg.cor + '88';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(texto, x, y - 2);
+      });
+
+      ctx.restore();
+    }
+  };
+
+  function atualizarResumoIndicador(valores, cfg) {
+    const elTitulo = document.getElementById('tituloIndicadorGrafico');
+    const elInicial = document.getElementById('indicadorInicial');
+    const elAtual = document.getElementById('indicadorAtual');
+    const elVariacao = document.getElementById('indicadorVariacao');
+    const elBadge = document.getElementById('indicadorVariacaoBadge');
+
+    if (elTitulo) elTitulo.textContent = cfg.label;
+
+    const validos = (valores || []).map(Number).filter(v => !Number.isNaN(v));
+    if (!validos.length) {
+      if (elInicial) elInicial.textContent = '—';
+      if (elAtual) elAtual.textContent = '—';
+      if (elVariacao) elVariacao.textContent = '—';
+      return;
+    }
+
+    const primeiro = validos[0];
+    const ultimo = validos[validos.length - 1];
+    const diff = Number((ultimo - primeiro).toFixed(2));
+
+    if (elInicial) elInicial.textContent = formatarNumeroPt(primeiro, cfg.sufixo);
+    if (elAtual) {
+      elAtual.textContent = formatarNumeroPt(ultimo, cfg.sufixo);
+      elAtual.style.color = cfg.cor;
+    }
+
+    if (elVariacao && elBadge) {
+      const sinal = diff > 0 ? '+' : '';
+      elVariacao.textContent = `${sinal}${diff.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}${cfg.sufixo}`;
+      if (diff > 0) {
+        elBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 font-semibold text-emerald-300';
+      } else if (diff < 0) {
+        elBadge.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 font-semibold text-cyan-300';
+      } else {
+        elBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-semibold text-slate-300';
+      }
+    }
+  }
 
   function renderIndicador(chave) {
     const canvas = document.getElementById('graficoIndicadorMenu');
@@ -522,6 +624,17 @@
 
     const cfg = metaIndicadores[chave] || metaIndicadores.peso_atual;
     const valores = (dadosMenu.series && dadosMenu.series[chave]) ? dadosMenu.series[chave] : [];
+    atualizarResumoIndicador(valores, cfg);
+
+    const nums = valores.map(Number).filter(v => !Number.isNaN(v));
+    const minVal = nums.length ? Math.min(...nums) : 0;
+    const maxVal = nums.length ? Math.max(...nums) : 10;
+    const amplitude = Math.max(maxVal - minVal, 1);
+
+    const ctx2d = canvas.getContext('2d');
+    const gradiente = ctx2d.createLinearGradient(0, 0, 0, canvas.clientHeight || 320);
+    gradiente.addColorStop(0, cfg.cor + '44');
+    gradiente.addColorStop(1, cfg.cor + '03');
 
     graficoMenuInstancia = new Chart(canvas, {
       type: 'line',
@@ -531,33 +644,68 @@
           label: cfg.label,
           data: valores,
           borderColor: cfg.cor,
-          backgroundColor: cfg.cor + '22',
+          backgroundColor: gradiente,
           borderWidth: 3,
           tension: 0.35,
           fill: true,
-          pointRadius: 5,
+          pointRadius: 6,
+          pointHoverRadius: 8,
           pointBackgroundColor: cfg.cor,
+          pointBorderColor: '#020617',
+          pointBorderWidth: 2,
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: '#e2e8f0' } } },
+        layout: {
+          padding: { top: 28, right: 16, left: 4, bottom: 4 }
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: 'rgba(2, 6, 23, 0.95)',
+            titleColor: '#94a3b8',
+            bodyColor: '#f8fafc',
+            borderColor: 'rgba(148, 163, 184, 0.25)',
+            borderWidth: 1,
+            padding: 10,
+            callbacks: {
+              label: (item) => `${cfg.label}: ${formatarNumeroPt(item.parsed.y, cfg.sufixo)}`
+            }
+          }
+        },
         scales: {
-          x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-          y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+          x: {
+            grid: { color: 'rgba(148, 163, 184, 0.08)' },
+            ticks: { color: '#94a3b8', font: { size: 11 } }
+          },
+          y: {
+            suggestedMin: Number((minVal - amplitude * 0.15).toFixed(2)),
+            suggestedMax: Number((maxVal + amplitude * 0.22).toFixed(2)),
+            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+            ticks: {
+              color: '#94a3b8',
+              font: { size: 11 },
+              callback: (v) => formatarNumeroPt(v, cfg.sufixo)
+            }
+          }
         }
-      }
+      },
+      plugins: [pluginValoresNosPontos]
     });
+
+    graficoMenuInstancia._cfgIndicador = cfg;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderIndicador('peso_atual');
     document.querySelectorAll('.cor-dinamica').forEach((el) => {
-      if (el.dataset.corInicial) {
-        el.style.color = el.dataset.corInicial;
-      }
+      const cor = el.dataset.corInicial;
+      if (cor) el.style.color = cor;
     });
+    renderIndicador('peso_atual');
   });
 </script>
 {% endif %}
