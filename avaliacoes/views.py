@@ -18,6 +18,8 @@ from .utils_calculos import (
 )
 from .utils_pix import gerar_pix_copia_e_cola
 
+STATUS_SUPER_ADMIN_PERMITIDOS = ('ATIVO', 'BLOQUEADO')
+
 
 def _get_perfil(user):
     perfil, _ = PerfilUsuario.objects.get_or_create(
@@ -204,7 +206,7 @@ def super_admin_view(request):
             prof_id = request.POST.get('professor_id')
             novo_status = request.POST.get('status_assinatura')
             prof = get_object_or_404(Professor, id=prof_id)
-            if novo_status in dict(Professor.STATUS_CHOICES):
+            if novo_status in STATUS_SUPER_ADMIN_PERMITIDOS:
                 prof.status_assinatura = novo_status
                 if novo_status == 'ATIVO':
                     prof.pix_pendente_confirmacao = False
@@ -220,7 +222,7 @@ def super_admin_view(request):
             prof = get_object_or_404(Professor, id=prof_id)
 
             novo_status = request.POST.get('status_assinatura')
-            if novo_status in dict(Professor.STATUS_CHOICES):
+            if novo_status in STATUS_SUPER_ADMIN_PERMITIDOS:
                 prof.status_assinatura = novo_status
                 if novo_status == 'ATIVO':
                     prof.pix_pendente_confirmacao = False
@@ -255,7 +257,7 @@ def super_admin_view(request):
     hoje = date.today()
     professores = list(Professor.objects.select_related('usuario').order_by('-criado_em'))
     ativos_count = sum(1 for p in professores if p.status_assinatura == 'ATIVO')
-    atrasados_count = sum(1 for p in professores if p.status_assinatura in ('ATRASADO', 'BLOQUEADO'))
+    bloqueados_count = sum(1 for p in professores if p.status_assinatura == 'BLOQUEADO')
     receita_prevista = sum(
         float(p.valor_mensalidade or 0)
         for p in professores
@@ -282,7 +284,7 @@ def super_admin_view(request):
     context = {
         'professores': professores,
         'ativos_count': ativos_count,
-        'atrasados_count': atrasados_count,
+        'bloqueados_count': bloqueados_count,
         'receita_prevista': round(receita_prevista, 2),
         'receita_recebida': round(receita_recebida, 2),
         'pix_pendentes': pix_pendentes,
