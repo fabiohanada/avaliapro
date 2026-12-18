@@ -73,8 +73,8 @@
       <p class="text-2xl font-bold text-cyan-400 mt-2">R$ {{ receita_recebida|floatformat:2 }}</p>
     </div>
     <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5">
-      <span class="text-xs uppercase tracking-wider text-slate-400">Atrasados / Bloqueados</span>
-      <p class="text-2xl font-bold text-amber-400 mt-2">{{ atrasados_count }}</p>
+      <span class="text-xs uppercase tracking-wider text-slate-400">Bloqueados</span>
+      <p class="text-2xl font-bold text-rose-400 mt-2">{{ bloqueados_count }}</p>
     </div>
   </div>
 
@@ -179,7 +179,6 @@
             <td class="px-5 py-4">
               <span class="px-2.5 py-1 rounded-full text-xs font-semibold
                 {% if prof.status_assinatura == 'ATIVO' %}bg-emerald-500/15 text-emerald-300
-                {% elif prof.status_assinatura == 'ATRASADO' %}bg-amber-500/15 text-amber-300
                 {% else %}bg-rose-500/15 text-rose-300{% endif %}">
                 {{ prof.get_status_assinatura_display }}
               </span>
@@ -364,7 +363,7 @@
       const resultadoEl = document.getElementById('pix-resultado-' + profId);
       const avisoEl = document.getElementById('pix-aviso-' + profId);
       const qrBox = document.getElementById('qrcode-admin-' + profId);
-      const payloadInput = document.getElementById('pix-payload-admin-' + profId);
+      const payloadInput = document.getElementById('pix-payload-admin-{{ prof.id }}'.replace('{{ prof.id }}', profId));
       const resumoEl = document.getElementById('pix-resumo-' + profId);
       if (!chaveInput || !valorInput || !qrBox || !payloadInput) return;
 
