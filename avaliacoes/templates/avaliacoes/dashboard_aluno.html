@@ -2,6 +2,68 @@
 {% block title %}Dashboard — {{ aluno.nome }}{% endblock %}
 
 {% block content %}
+<style>
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body,
+    .bg-slate-950,
+    .bg-slate-900,
+    .bg-slate-900\/90,
+    .bg-slate-950\/80,
+    .bg-slate-950\/70,
+    .bg-slate-950\/40 {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+
+    .no-print,
+    nav,
+    header,
+    footer,
+    button,
+    input[type="color"] {
+      display: none !important;
+    }
+
+    .rounded-2xl,
+    .rounded-xl {
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+
+    .text-white,
+    .text-slate-100,
+    .text-slate-200,
+    .text-slate-300,
+    .text-emerald-300,
+    .text-emerald-400,
+    .text-cyan-300,
+    .text-cyan-400 {
+      color: #0f172a !important;
+    }
+
+    .text-slate-400,
+    .text-slate-500 {
+      color: #475569 !important;
+    }
+
+    table,
+    tr,
+    .rounded-2xl {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .overflow-x-auto {
+      overflow: visible !important;
+    }
+  }
+</style>
+
 <div x-data="{ indicadorAtivo: 'peso_atual', abaDicas: 'todos' }" class="space-y-6">
 
   <!-- 1. Cabeçalho do Aluno -->
@@ -21,7 +83,13 @@
       </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
+    <div class="no-print flex flex-wrap items-center gap-2.5">
+      {% if ultima %}
+      <button type="button" onclick="imprimirDashboard()"
+        class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 font-semibold text-sm transition cursor-pointer">
+        🖨️ Imprimir / PDF
+      </button>
+      {% endif %}
       {% if modo_professor %}
         <a href="{% url 'painel_professor' %}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 border border-slate-700 transition">
           ← Painel
@@ -182,7 +250,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Menu Lateral -->
-      <aside class="lg:col-span-4 space-y-1.5">
+      <aside class="no-print lg:col-span-4 space-y-1.5">
         <button type="button" data-key="peso_atual" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
           :class="indicadorAtivo === 'peso_atual' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
@@ -265,7 +333,7 @@
           </div>
 
           {% if modo_professor %}
-          <div class="flex items-center gap-2">
+          <div class="no-print flex items-center gap-2">
             <button type="button" x-show="!editandoResultados" @click="editandoResultados = true"
               class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition cursor-pointer">
               ✏️ Editar Valores e Cores
@@ -293,8 +361,6 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800">
-
-              <!-- % Gordura atual -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">% Gordura atual:</td>
                 {% for r in resultados_avaliacoes %}
@@ -312,7 +378,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- % Gordura ideal -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">% Gordura ideal:</td>
                 {% for r in resultados_avaliacoes %}
@@ -330,7 +395,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- Peso atual -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">Peso atual:</td>
                 {% for r in resultados_avaliacoes %}
@@ -348,7 +412,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- Massa de gordura -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">Massa de gordura:</td>
                 {% for r in resultados_avaliacoes %}
@@ -366,7 +429,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- Massa magra -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">Massa magra:</td>
                 {% for r in resultados_avaliacoes %}
@@ -384,7 +446,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- Peso ideal -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">Peso ideal:</td>
                 {% for r in resultados_avaliacoes %}
@@ -402,7 +463,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- Peso em excesso -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">Peso em excesso:</td>
                 {% for r in resultados_avaliacoes %}
@@ -420,7 +480,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- IMC -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">IMC:</td>
                 {% for r in resultados_avaliacoes %}
@@ -438,7 +497,6 @@
                 {% endfor %}
               </tr>
 
-              <!-- RCQ -->
               <tr>
                 <td class="px-4 py-2.5 text-slate-300">RCQ (Cintura/Quadril):</td>
                 {% for r in resultados_avaliacoes %}
@@ -455,7 +513,6 @@
                 </td>
                 {% endfor %}
               </tr>
-
             </tbody>
           </table>
         </div>
@@ -472,7 +529,7 @@
         <h2 class="text-lg font-bold text-white">Dicas, Hidratação e Ideias de Treino</h2>
         <p class="text-xs text-slate-400">Orientações automáticas do seu perfil e notas enviadas pelo professor</p>
       </div>
-      <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+      <div class="no-print inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
         <button type="button" @click="abaDicas = 'todos'"
           :class="abaDicas === 'todos' ? 'bg-cyan-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'"
           class="px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">Tudo</button>
@@ -619,7 +676,7 @@
 
   function renderIndicador(chave) {
     const canvas = document.getElementById('graficoIndicadorMenu');
-    if (!canvas || !dadosMenu) return;
+    if (!canvas || !dadosMenu || typeof Chart === 'undefined') return;
     if (graficoMenuInstancia) graficoMenuInstancia.destroy();
 
     const cfg = metaIndicadores[chave] || metaIndicadores.peso_atual;
@@ -658,13 +715,9 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        layout: {
-          padding: { top: 28, right: 16, left: 4, bottom: 4 }
-        },
+        layout: { padding: { top: 28, right: 16, left: 4, bottom: 4 } },
         plugins: {
-          legend: {
-            display: false
-          },
+          legend: { display: false },
           tooltip: {
             backgroundColor: 'rgba(2, 6, 23, 0.95)',
             titleColor: '#94a3b8',
@@ -698,6 +751,13 @@
     });
 
     graficoMenuInstancia._cfgIndicador = cfg;
+  }
+
+  function imprimirDashboard() {
+    if (graficoMenuInstancia) {
+      graficoMenuInstancia.resize();
+    }
+    setTimeout(() => window.print(), 120);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
