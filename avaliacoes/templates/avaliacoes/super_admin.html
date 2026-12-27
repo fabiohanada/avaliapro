@@ -200,6 +200,21 @@
                 </a>
                 {% endif %}
 
+                <a href="{% url 'editar_professor_admin' prof.id %}"
+                  class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium">
+                  Editar
+                </a>
+
+                <form method="post" action="{% url 'excluir_professor_admin' prof.id %}"
+                  data-msg="Excluir o professor {{ prof.nome_studio }} e a conta de acesso?"
+                  onsubmit="return confirm(this.dataset.msg);" class="inline">
+                  {% csrf_token %}
+                  <button type="submit"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium cursor-pointer">
+                    Excluir
+                  </button>
+                </form>
+
                 <form method="post" class="inline-flex flex-wrap items-center gap-1.5">
                   {% csrf_token %}
                   <input type="hidden" name="acao" value="atualizar_financeiro_professor" />
@@ -363,7 +378,7 @@
       const resultadoEl = document.getElementById('pix-resultado-' + profId);
       const avisoEl = document.getElementById('pix-aviso-' + profId);
       const qrBox = document.getElementById('qrcode-admin-' + profId);
-      const payloadInput = document.getElementById('pix-payload-admin-{{ prof.id }}'.replace('{{ prof.id }}', profId));
+      const payloadInput = document.getElementById('pix-payload-admin-' + profId);
       const resumoEl = document.getElementById('pix-resumo-' + profId);
       if (!chaveInput || !valorInput || !qrBox || !payloadInput) return;
 

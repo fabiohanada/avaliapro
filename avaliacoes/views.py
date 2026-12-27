@@ -5,10 +5,12 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.text import slugify
+from django.views.decorators.http import require_POST
 from .models import Aluno, AvaliacaoFisica, DicaTreino, PerfilUsuario, Professor
 from .utils_calculos import (
     CORES_PADRAO_RESULTADOS,
@@ -30,6 +32,10 @@ def _get_perfil(user):
         perfil.tipo = 'SUPER_ADMIN'
         perfil.save()
     return perfil
+
+
+def _eh_super_admin(user):
+    return user.is_superuser or _get_perfil(user).tipo == 'SUPER_ADMIN'
 
 
 def _professor_esta_bloqueado(professor):
@@ -293,6 +299,109 @@ def super_admin_view(request):
 
 
 @login_required
+def editar_professor_admin_view(request, professor_id):
+    if not _eh_super_admin(request.user):
+        return redirect('redirecionar_usuario')
+
+    prof = get_object_or_404(Professor, id=professor_id)
+
+    if request.method == 'POST':
+        nome = request.POST.get('nome', '').strip()
+        nome_studio = request.POST.get('nome_studio', '').strip()
+        cref = request.POST.get('cref', '').strip()
+        whatsapp = ''.join(filter(str.isdigit, request.POST.get('whatsapp', '')))
+        chave_pix = request.POST.get('chave_pix', '').strip()
+        valor_mensalidade = request.POST.get('valor_mensalidade', '').strip().replace(',', '.')
+        status = request.POST.get('status_assinatura', prof.status_assinatura).strip().upper()
+        data_venc = request.POST.get('data_vencimento', '').strip()
+
+        if nome and prof.usuario:
+            partes = nome.split(' ', 1)
+            prof.usuario.first_name = partes[0]
+            prof.usuario.last_name = partes[1] if len(partes) > 1 else ''
+            prof.usuario.save(update_fields=['first_name', 'last_name'])
+
+        if nome_studio:
+            prof.nome_studio = nome_studio
+        prof.cref = cref
+        prof.whatsapp = whatsapp
+        prof.chave_pix = chave_pix
+        if status in STATUS_SUPER_ADMIN_PERMITIDOS:
+            prof.status_assinatura = status
+            if status == 'ATIVO':
+                prof.pix_pendente_confirmacao = False
+        prof.data_vencimento = date.fromisoformat(data_venc) if data_venc else None
+        if valor_mensalidade:
+            try:
+                prof.valor_mensalidade = float(valor_mensalidade)
+            except ValueError:
+                messages.warning(request, 'Mensalidade inválida; mantido o valor anterior.')
+
+        prof.save()
+        messages.success(request, f'Professor "{prof.nome_studio}" atualizado!')
+        return redirect('super_admin')
+
+    return render(request, 'avaliacoes/form_professor_admin_editar.html', {
+        'prof': prof,
+    })
+
+
+@login_required
+@require_POST
+def excluir_professor_admin_view(request, professor_id):
+    if not _eh_super_admin(request.user):
+        return redirect('redirecionar_usuario')
+
+    prof = get_object_or_404(Professor, id=professor_id)
+    nome_studio = prof.nome_studio
+    usuario = prof.usuario
+
+    with transaction.atomic():
+        prof.delete()
+        if usuario and not usuario.is_superuser:
+            usuario.delete()
+
+    messages.success(request, f'Professor "{nome_studio}" excluído.')
+    return redirect('super_admin')
+
+
+@login_required
+def editar_perfil_professor_view(request):
+    perfil = _get_perfil(request.user)
+    if perfil.tipo != 'PROFESSOR':
+        return redirect('redirecionar_usuario')
+
+    professor = get_object_or_404(Professor, usuario=request.user)
+
+    if request.method == 'POST':
+        nome = request.POST.get('nome', '').strip()
+        nome_studio = request.POST.get('nome_studio', '').strip()
+        cref = request.POST.get('cref', '').strip()
+        whatsapp = ''.join(filter(str.isdigit, request.POST.get('whatsapp', '')))
+        chave_pix = request.POST.get('chave_pix', '').strip()
+
+        if nome:
+            partes = nome.split(' ', 1)
+            request.user.first_name = partes[0]
+            request.user.last_name = partes[1] if len(partes) > 1 else ''
+            request.user.save(update_fields=['first_name', 'last_name'])
+
+        if nome_studio:
+            professor.nome_studio = nome_studio
+        professor.cref = cref
+        professor.whatsapp = whatsapp
+        professor.chave_pix = chave_pix
+        professor.save()
+
+        messages.success(request, 'Dados do studio atualizados!')
+        return redirect('painel_professor')
+
+    return render(request, 'avaliacoes/form_perfil_professor.html', {
+        'professor': professor,
+    })
+
+
+@login_required
 def painel_professor_view(request):
     perfil = _get_perfil(request.user)
     if perfil.tipo != 'PROFESSOR':
@@ -427,6 +536,89 @@ def painel_professor_view(request):
     return render(request, 'avaliacoes/painel_professor.html', context)
 
 
+@login_required
+def editar_aluno_view(request, aluno_id):
+    perfil = _get_perfil(request.user)
+    if perfil.tipo != 'PROFESSOR':
+        return redirect('redirecionar_usuario')
+
+    professor = get_object_or_404(Professor, usuario=request.user)
+    resp_bloqueio = _redirecionar_se_bloqueado(request, professor)
+    if resp_bloqueio:
+        return resp_bloqueio
+
+    aluno = get_object_or_404(Aluno, id=aluno_id, professor=professor)
+
+    if request.method == 'POST':
+        nome = request.POST.get('nome', '').strip()
+        data_nasc = request.POST.get('data_nascimento', '').strip()
+        sexo = request.POST.get('sexo', 'M').strip().upper()
+        objetivo = request.POST.get('objetivo', 'HIPERTROFIA').strip().upper()
+        peso_meta = request.POST.get('peso_meta', '').strip().replace(',', '.')
+        gordura_meta = request.POST.get('gordura_meta', '').strip().replace(',', '.')
+        whatsapp = ''.join(filter(str.isdigit, request.POST.get('whatsapp', '')))
+
+        if nome:
+            aluno.nome = nome
+        if data_nasc:
+            aluno.data_nascimento = data_nasc
+        if sexo in ('M', 'F', 'O'):
+            aluno.sexo = sexo
+        if objetivo:
+            aluno.objetivo = objetivo
+        aluno.whatsapp = whatsapp
+
+        if peso_meta:
+            try:
+                aluno.peso_meta = float(peso_meta)
+            except ValueError:
+                messages.warning(request, 'Meta de peso inválida; mantida a anterior.')
+        else:
+            aluno.peso_meta = None
+
+        if gordura_meta:
+            try:
+                aluno.gordura_meta = float(gordura_meta)
+            except ValueError:
+                messages.warning(request, 'Meta de gordura inválida; mantida a anterior.')
+        else:
+            aluno.gordura_meta = None
+
+        aluno.save()
+        messages.success(request, f'Dados de {aluno.nome} atualizados!')
+        return redirect('painel_professor')
+
+    return render(request, 'avaliacoes/form_aluno_editar.html', {
+        'professor': professor,
+        'aluno': aluno,
+    })
+
+
+@login_required
+@require_POST
+def excluir_aluno_view(request, aluno_id):
+    perfil = _get_perfil(request.user)
+    if perfil.tipo != 'PROFESSOR':
+        return redirect('redirecionar_usuario')
+
+    professor = get_object_or_404(Professor, usuario=request.user)
+    resp_bloqueio = _redirecionar_se_bloqueado(request, professor)
+    if resp_bloqueio:
+        return resp_bloqueio
+
+    aluno = get_object_or_404(Aluno, id=aluno_id, professor=professor)
+    nome_aluno = aluno.nome
+    usuario_aluno = aluno.usuario
+
+    with transaction.atomic():
+        aluno.delete()
+        if usuario_aluno and not usuario_aluno.is_superuser:
+            usuario_aluno.delete()
+
+    messages.success(request, f'Aluno "{nome_aluno}" excluído.')
+    return redirect('painel_professor')
+
+
 def _preencher_avaliacao_com_post(avaliacao, post_data):
     def _num(campo):
         val = post_data.get(campo, '').strip().replace(',', '.')
@@ -538,11 +730,13 @@ def nova_avaliacao_view(request, aluno_id):
         messages.success(request, 'Avaliação física salva e indicadores calculados!')
         return redirect('ver_aluno_dashboard', aluno_id=aluno.id)
 
-    ultima = aluno.avaliacoes.last()
+    ultima = aluno.avaliacoes.order_by('-data_avaliacao', '-id').first()
     context = {
         'professor': professor,
         'aluno': aluno,
         'idade': calcular_idade(aluno.data_nascimento),
+        'avaliacao': None,
+        'editando': False,
         'ultima': ultima,
         'hoje_iso': date.today().isoformat(),
     }

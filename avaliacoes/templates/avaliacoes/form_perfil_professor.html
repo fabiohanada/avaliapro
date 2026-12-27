@@ -1,0 +1,56 @@
+{% extends "avaliacoes/base.html" %}
+{% block title %}Editar Studio — {{ professor.nome_studio }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Perfil do Professor</span>
+      <h1 class="text-2xl font-bold text-white mt-1">Editar Studio</h1>
+    </div>
+    <a href="{% url 'painel_professor' %}"
+      class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 border border-slate-700">
+      ← Voltar ao Painel
+    </a>
+  </div>
+
+  <form method="post" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome Completo</label>
+        <input type="text" name="nome" value="{{ request.user.get_full_name }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome do Studio / Marca *</label>
+        <input type="text" name="nome_studio" value="{{ professor.nome_studio }}" required
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">CREF</label>
+        <input type="text" name="cref" value="{{ professor.cref }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">WhatsApp (com DDD)</label>
+        <input type="text" name="whatsapp" value="{{ professor.whatsapp }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-xs text-slate-300 mb-1">Chave Pix</label>
+        <input type="text" name="chave_pix" value="{{ professor.chave_pix }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-2">
+      <a href="{% url 'painel_professor' %}" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancelar</a>
+      <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm cursor-pointer">
+        Salvar Alterações
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "avaliacoes/base.html" %}
+{% block title %}Editar Professor — {{ prof.nome_studio }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Super Admin</span>
+      <h1 class="text-2xl font-bold text-white mt-1">Editar Professor: {{ prof.nome_studio }}</h1>
+    </div>
+    <a href="{% url 'super_admin' %}"
+      class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 border border-slate-700">
+      ← Voltar ao Super Admin
+    </a>
+  </div>
+
+  <form method="post" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 space-y-4">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome Completo</label>
+        <input type="text" name="nome" value="{{ prof.usuario.get_full_name }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Nome do Studio / Marca *</label>
+        <input type="text" name="nome_studio" value="{{ prof.nome_studio }}" required
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">CREF</label>
+        <input type="text" name="cref" value="{{ prof.cref }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">WhatsApp (com DDD)</label>
+        <input type="text" name="whatsapp" value="{{ prof.whatsapp }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Mensalidade (R$)</label>
+        <input type="text" name="valor_mensalidade" value="{{ prof.valor_mensalidade|floatformat:2 }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Data de Vencimento</label>
+        <input type="date" name="data_vencimento" value="{{ prof.data_vencimento|date:'Y-m-d' }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Status da Assinatura</label>
+        <select name="status_assinatura" class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white">
+          <option value="ATIVO" {% if prof.status_assinatura == 'ATIVO' %}selected{% endif %}>Ativo</option>
+          <option value="BLOQUEADO" {% if prof.status_assinatura == 'BLOQUEADO' %}selected{% endif %}>Bloqueado</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Chave Pix</label>
+        <input type="text" name="chave_pix" value="{{ prof.chave_pix }}"
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-white" />
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-2">
+      <a href="{% url 'super_admin' %}" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancelar</a>
+      <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm cursor-pointer">
+        Salvar Alterações
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
