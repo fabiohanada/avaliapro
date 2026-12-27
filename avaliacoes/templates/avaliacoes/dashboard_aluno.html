@@ -240,8 +240,8 @@
     </div>
   </div>
 
-  <!-- 3. Menu Lateral de Indicadores + Gráfico ao Lado -->
-  <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6">
+  <!-- 3. Menu Lateral de Indicadores + Gráfico (oculto no PDF) -->
+  <div class="no-print rounded-2xl bg-slate-900/90 border border-slate-800 p-6">
     <div class="mb-5">
       <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Protocolo de Pollock • Indicadores</span>
       <h2 class="text-xl font-bold text-white mt-1">Análise Interativa por Indicador</h2>
@@ -249,8 +249,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Menu Lateral -->
-      <aside class="no-print lg:col-span-4 space-y-1.5">
+      <aside class="lg:col-span-4 space-y-1.5">
         <button type="button" data-key="peso_atual" @click="indicadorAtivo = $el.dataset.key; renderIndicador($el.dataset.key)"
           :class="indicadorAtivo === 'peso_atual' ? 'bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/15' : 'bg-slate-950/70 text-slate-300 hover:bg-slate-800'"
           class="w-full text-left px-4 py-2.5 rounded-xl text-sm border border-slate-800 transition cursor-pointer">
@@ -293,7 +292,6 @@
         </button>
       </aside>
 
-      <!-- Gráfico ao Lado do Menu -->
       <div class="lg:col-span-8 rounded-2xl bg-slate-950/80 border border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
           <div>
@@ -318,208 +316,208 @@
         </div>
       </div>
     </div>
-
-    <!-- Quadro Resumo de Resultados com Todas as Avaliações (Editável + Cores Individuais) -->
-    {% if resultados_avaliacoes %}
-    <div x-data="{ editandoResultados: false }" class="mt-6 pt-6 border-t border-slate-800">
-      <form method="post">
-        {% csrf_token %}
-        <input type="hidden" name="acao" value="salvar_resultados_pollock">
-
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div class="flex items-center gap-3">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Resultados — Protocolo de Pollock</h3>
-            <span class="text-xs text-slate-400">{{ resultados_avaliacoes|length }} avaliação(ões)</span>
-          </div>
-
-          {% if modo_professor %}
-          <div class="no-print flex items-center gap-2">
-            <button type="button" x-show="!editandoResultados" @click="editandoResultados = true"
-              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition cursor-pointer">
-              ✏️ Editar Valores e Cores
-            </button>
-            <button type="submit" x-show="editandoResultados" x-cloak
-              class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-semibold text-slate-950 transition cursor-pointer">
-              💾 Salvar Alterações
-            </button>
-            <button type="button" x-show="editandoResultados" x-cloak @click="editandoResultados = false"
-              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition cursor-pointer">
-              Cancelar
-            </button>
-          </div>
-          {% endif %}
-        </div>
-
-        <div class="rounded-xl border border-slate-800 overflow-x-auto text-sm">
-          <table class="w-full text-left">
-            <thead class="bg-slate-950/70 text-xs text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="px-4 py-2.5">Indicador</th>
-                {% for r in resultados_avaliacoes %}
-                <th class="px-4 py-2.5 text-right">{{ r.data_fmt }}</th>
-                {% endfor %}
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">% Gordura atual:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-gordura-atual-{{ r.id }}" data-cor-inicial="{{ r.cores.gordura_atual|default:'#ffffff' }}"
-                    class="font-semibold cor-dinamica">{{ r.gordura_atual_pct }}%</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_gordura_atual_{{ r.id }}" value="{{ r.cores.gordura_atual|default:'#ffffff' }}"
-                      oninput="document.getElementById('val-gordura-atual-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="gordura_atual_{{ r.id }}" value="{{ r.gordura_atual_pct|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">% Gordura ideal:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-gordura-ideal-{{ r.id }}" data-cor-inicial="{{ r.cores.gordura_ideal|default:'#34d399' }}"
-                    class="font-semibold cor-dinamica">{{ r.gordura_ideal_pct }}%</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_gordura_ideal_{{ r.id }}" value="{{ r.cores.gordura_ideal|default:'#34d399' }}"
-                      oninput="document.getElementById('val-gordura-ideal-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="gordura_ideal_{{ r.id }}" value="{{ r.gordura_ideal_pct|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">Peso atual:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-peso-atual-{{ r.id }}" data-cor-inicial="{{ r.cores.peso_atual|default:'#ffffff' }}"
-                    class="font-semibold cor-dinamica">{{ r.peso_atual }} kg</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_peso_atual_{{ r.id }}" value="{{ r.cores.peso_atual|default:'#ffffff' }}"
-                      oninput="document.getElementById('val-peso-atual-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="peso_atual_{{ r.id }}" value="{{ r.peso_atual|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">Massa de gordura:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-massa-gorda-{{ r.id }}" data-cor-inicial="{{ r.cores.massa_gorda|default:'#fcd34d' }}"
-                    class="font-semibold cor-dinamica">{{ r.massa_gorda_kg }} kg <span class="text-xs opacity-80">({{ r.massa_gorda_pct }}%)</span></span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_massa_gorda_{{ r.id }}" value="{{ r.cores.massa_gorda|default:'#fcd34d' }}"
-                      oninput="document.getElementById('val-massa-gorda-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="massa_gorda_{{ r.id }}" value="{{ r.massa_gorda_kg|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">Massa magra:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-massa-magra-{{ r.id }}" data-cor-inicial="{{ r.cores.massa_magra|default:'#22d3ee' }}"
-                    class="font-semibold cor-dinamica">{{ r.massa_magra_kg }} kg <span class="text-xs opacity-80">({{ r.massa_magra_pct }}%)</span></span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_massa_magra_{{ r.id }}" value="{{ r.cores.massa_magra|default:'#22d3ee' }}"
-                      oninput="document.getElementById('val-massa-magra-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="massa_magra_{{ r.id }}" value="{{ r.massa_magra_kg|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">Peso ideal:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-peso-ideal-{{ r.id }}" data-cor-inicial="{{ r.cores.peso_ideal|default:'#34d399' }}"
-                    class="font-semibold cor-dinamica">{{ r.peso_ideal }} kg</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_peso_ideal_{{ r.id }}" value="{{ r.cores.peso_ideal|default:'#34d399' }}"
-                      oninput="document.getElementById('val-peso-ideal-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="peso_ideal_{{ r.id }}" value="{{ r.peso_ideal|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">Peso em excesso:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-peso-excesso-{{ r.id }}" data-cor-inicial="{{ r.cores.peso_excesso|default:'#ffffff' }}"
-                    class="font-semibold cor-dinamica">{{ r.peso_excesso }} kg</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_peso_excesso_{{ r.id }}" value="{{ r.cores.peso_excesso|default:'#ffffff' }}"
-                      oninput="document.getElementById('val-peso-excesso-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="peso_excesso_{{ r.id }}" value="{{ r.peso_excesso|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">IMC:</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-imc-{{ r.id }}" data-cor-inicial="{{ r.cores.imc|default:'#a78bfa' }}"
-                    class="font-semibold cor-dinamica">{{ r.imc }}</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_imc_{{ r.id }}" value="{{ r.cores.imc|default:'#a78bfa' }}"
-                      oninput="document.getElementById('val-imc-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="imc_{{ r.id }}" value="{{ r.imc|stringformat:'s' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-
-              <tr>
-                <td class="px-4 py-2.5 text-slate-300">RCQ (Cintura/Quadril):</td>
-                {% for r in resultados_avaliacoes %}
-                <td class="px-4 py-2.5 text-right">
-                  <span id="val-rcq-{{ r.id }}" data-cor-inicial="{{ r.cores.rcq|default:'#f472b6' }}"
-                    class="font-semibold cor-dinamica">{{ r.rcq|default:"—" }}</span>
-                  <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
-                    <input type="color" name="cor_rcq_{{ r.id }}" value="{{ r.cores.rcq|default:'#f472b6' }}"
-                      oninput="document.getElementById('val-rcq-{{ r.id }}').style.color = this.value"
-                      class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
-                    <input type="number" step="0.01" name="rcq_{{ r.id }}" value="{{ r.rcq|stringformat:'s'|default:'' }}"
-                      class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
-                  </div>
-                </td>
-                {% endfor %}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </form>
-    </div>
-    {% endif %}
   </div>
+
+  <!-- 4. Quadro Resumo de Resultados (visível no PDF) -->
+  {% if resultados_avaliacoes %}
+  <div x-data="{ editandoResultados: false }" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6">
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="salvar_resultados_pollock">
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Resultados — Protocolo de Pollock</h3>
+          <span class="text-xs text-slate-400">{{ resultados_avaliacoes|length }} avaliação(ões)</span>
+        </div>
+
+        {% if modo_professor %}
+        <div class="no-print flex items-center gap-2">
+          <button type="button" x-show="!editandoResultados" @click="editandoResultados = true"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition cursor-pointer">
+            ✏️ Editar Valores e Cores
+          </button>
+          <button type="submit" x-show="editandoResultados" x-cloak
+            class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-semibold text-slate-950 transition cursor-pointer">
+            💾 Salvar Alterações
+          </button>
+          <button type="button" x-show="editandoResultados" x-cloak @click="editandoResultados = false"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition cursor-pointer">
+            Cancelar
+          </button>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="rounded-xl border border-slate-800 overflow-x-auto text-sm">
+        <table class="w-full text-left">
+          <thead class="bg-slate-950/70 text-xs text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-2.5">Indicador</th>
+              {% for r in resultados_avaliacoes %}
+              <th class="px-4 py-2.5 text-right">{{ r.data_fmt }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800">
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">% Gordura atual:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-gordura-atual-{{ r.id }}" data-cor-inicial="{{ r.cores.gordura_atual|default:'#ffffff' }}"
+                  class="font-semibold cor-dinamica">{{ r.gordura_atual_pct }}%</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_gordura_atual_{{ r.id }}" value="{{ r.cores.gordura_atual|default:'#ffffff' }}"
+                    oninput="document.getElementById('val-gordura-atual-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="gordura_atual_{{ r.id }}" value="{{ r.gordura_atual_pct|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">% Gordura ideal:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-gordura-ideal-{{ r.id }}" data-cor-inicial="{{ r.cores.gordura_ideal|default:'#34d399' }}"
+                  class="font-semibold cor-dinamica">{{ r.gordura_ideal_pct }}%</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_gordura_ideal_{{ r.id }}" value="{{ r.cores.gordura_ideal|default:'#34d399' }}"
+                    oninput="document.getElementById('val-gordura-ideal-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="gordura_ideal_{{ r.id }}" value="{{ r.gordura_ideal_pct|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">Peso atual:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-peso-atual-{{ r.id }}" data-cor-inicial="{{ r.cores.peso_atual|default:'#ffffff' }}"
+                  class="font-semibold cor-dinamica">{{ r.peso_atual }} kg</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_peso_atual_{{ r.id }}" value="{{ r.cores.peso_atual|default:'#ffffff' }}"
+                    oninput="document.getElementById('val-peso-atual-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="peso_atual_{{ r.id }}" value="{{ r.peso_atual|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">Massa de gordura:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-massa-gorda-{{ r.id }}" data-cor-inicial="{{ r.cores.massa_gorda|default:'#fcd34d' }}"
+                  class="font-semibold cor-dinamica">{{ r.massa_gorda_kg }} kg <span class="text-xs opacity-80">({{ r.massa_gorda_pct }}%)</span></span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_massa_gorda_{{ r.id }}" value="{{ r.cores.massa_gorda|default:'#fcd34d' }}"
+                    oninput="document.getElementById('val-massa-gorda-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="massa_gorda_{{ r.id }}" value="{{ r.massa_gorda_kg|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">Massa magra:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-massa-magra-{{ r.id }}" data-cor-inicial="{{ r.cores.massa_magra|default:'#22d3ee' }}"
+                  class="font-semibold cor-dinamica">{{ r.massa_magra_kg }} kg <span class="text-xs opacity-80">({{ r.massa_magra_pct }}%)</span></span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_massa_magra_{{ r.id }}" value="{{ r.cores.massa_magra|default:'#22d3ee' }}"
+                    oninput="document.getElementById('val-massa-magra-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="massa_magra_{{ r.id }}" value="{{ r.massa_magra_kg|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">Peso ideal:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-peso-ideal-{{ r.id }}" data-cor-inicial="{{ r.cores.peso_ideal|default:'#34d399' }}"
+                  class="font-semibold cor-dinamica">{{ r.peso_ideal }} kg</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_peso_ideal_{{ r.id }}" value="{{ r.cores.peso_ideal|default:'#34d399' }}"
+                    oninput="document.getElementById('val-peso-ideal-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="peso_ideal_{{ r.id }}" value="{{ r.peso_ideal|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">Peso em excesso:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-peso-excesso-{{ r.id }}" data-cor-inicial="{{ r.cores.peso_excesso|default:'#ffffff' }}"
+                  class="font-semibold cor-dinamica">{{ r.peso_excesso }} kg</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_peso_excesso_{{ r.id }}" value="{{ r.cores.peso_excesso|default:'#ffffff' }}"
+                    oninput="document.getElementById('val-peso-excesso-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="peso_excesso_{{ r.id }}" value="{{ r.peso_excesso|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">IMC:</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-imc-{{ r.id }}" data-cor-inicial="{{ r.cores.imc|default:'#a78bfa' }}"
+                  class="font-semibold cor-dinamica">{{ r.imc }}</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_imc_{{ r.id }}" value="{{ r.cores.imc|default:'#a78bfa' }}"
+                    oninput="document.getElementById('val-imc-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="imc_{{ r.id }}" value="{{ r.imc|stringformat:'s' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+
+            <tr>
+              <td class="px-4 py-2.5 text-slate-300">RCQ (Cintura/Quadril):</td>
+              {% for r in resultados_avaliacoes %}
+              <td class="px-4 py-2.5 text-right">
+                <span id="val-rcq-{{ r.id }}" data-cor-inicial="{{ r.cores.rcq|default:'#f472b6' }}"
+                  class="font-semibold cor-dinamica">{{ r.rcq|default:"—" }}</span>
+                <div x-show="editandoResultados" x-cloak class="mt-1.5 inline-flex items-center justify-end gap-1.5">
+                  <input type="color" name="cor_rcq_{{ r.id }}" value="{{ r.cores.rcq|default:'#f472b6' }}"
+                    oninput="document.getElementById('val-rcq-{{ r.id }}').style.color = this.value"
+                    class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer">
+                  <input type="number" step="0.01" name="rcq_{{ r.id }}" value="{{ r.rcq|stringformat:'s'|default:'' }}"
+                    class="w-24 text-right rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white">
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+  {% endif %}
   {% endif %}
 
   <!-- Dicas do Professor & Sugestões de Treino -->

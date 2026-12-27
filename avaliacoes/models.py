@@ -45,7 +45,7 @@ class Professor(models.Model):
 
 
 class Aluno(models.Model):
-    SEXO_CHOICES = [('M', 'Masculino'), ('F', 'Feminino')]
+    SEXO_CHOICES = [('M', 'Masculino'), ('F', 'Feminino'), ('O', 'Outros')]
     OBJETIVO_CHOICES = [
         ('HIPERTROFIA', 'Hipertrofia'),
         ('EMAGRECIMENTO', 'Emagrecimento'),
@@ -56,7 +56,7 @@ class Aluno(models.Model):
     usuario = models.OneToOneField(User, on_delete=models.CASCADE, related_name='aluno')
     nome = models.CharField(max_length=120)
     data_nascimento = models.DateField()
-    sexo = models.CharField(max_length=1, choices=SEXO_CHOICES)
+    sexo = models.CharField(max_length=1, choices=SEXO_CHOICES, default='M')
     whatsapp = models.CharField(max_length=20, blank=True)
     objetivo = models.CharField(max_length=20, choices=OBJETIVO_CHOICES, default='HIPERTROFIA')
     peso_meta = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)

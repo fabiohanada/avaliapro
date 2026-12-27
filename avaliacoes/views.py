@@ -316,7 +316,9 @@ def painel_professor_view(request):
             username = request.POST.get('username', '').strip() or slugify(nome)
             senha = request.POST.get('password', '').strip() or 'Aluno@123'
             data_nasc = request.POST.get('data_nascimento')
-            sexo = request.POST.get('sexo', 'M')
+            sexo = request.POST.get('sexo', 'M').strip().upper()
+            if sexo not in ('M', 'F', 'O'):
+                sexo = 'M'
             whatsapp = ''.join(filter(str.isdigit, request.POST.get('whatsapp', '')))
             objetivo = request.POST.get('objetivo', 'HIPERTROFIA')
             peso_meta = request.POST.get('peso_meta') or None
